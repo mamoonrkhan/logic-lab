@@ -334,3 +334,15 @@ p.error { color: var(--false); }
   textarea.rules, .formula-pair input { font-size: 16px; }
 }
 button.primary { background: var(--text); color: var(--box); border-color: var(--text); font-weight: 600; }
+
+/* Calculator on phones: bigger touch targets, and 16px text so iPhones don't zoom in on tap. */
+textarea.rules { overflow: hidden; min-height: 120px; }
+@media (pointer: coarse) {
+  .theme-toggle { min-height: 36px; padding: 6px 12px; }
+  select { min-height: 40px; }
+}
+@media (max-width: 560px) {
+  .result-box textarea { font-size: 16px; }
+  .row label { flex-wrap: wrap; }
+  .cl .ctag { margin-right: 6px; }
+}

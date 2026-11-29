@@ -149,11 +149,11 @@ if sunny then sunglasses`,
         ${plural(cnf.helpers, 'helper variable', 'helper variables')} (h1, h2, …), each standing for part of a rule.
         That's called Tseitin's method.</p>` : ''}
       <div class="clause-grid">${cnf.clauses.length
-        ? cnf.clauses.map((c, i) => `<span class="cl">${c.length ? c.map(lit).join('<span class="or">∨</span>') : '<span class="lit f">empty: always false</span>'}<span class="ctag">C${i + 1}</span></span>`).join('')
+        ? cnf.clauses.map((c, i) => `<span class="cl"><span class="ctag">C${i + 1}</span>${c.length ? c.map(lit).join('<span class="or">∨</span>') : '<span class="lit f">empty: always false</span>'}</span>`).join('')
         : '<span class="note">No clauses at all: the rules are always true.</span>'}</div>
       <p>${fits ? `<a href="${replay}">Open these clauses in the step-by-step replay</a>`
         : '<span class="note">This is too big for the step-by-step replay (it handles up to 80 variables and 400 clauses).</span>'}</p>
-      <details><summary>DIMACS text, for the command-line solver</summary><textarea readonly rows="8" spellcheck="false">${esc(dimacs)}</textarea></details>`);
+      <details><summary>DIMACS text, for the command-line solver</summary><textarea readonly rows="8" spellcheck="false" aria-label="DIMACS text">${esc(dimacs)}</textarea></details>`);
   }
 
   // ---------------------------------------------------------------- 2. are these the same?
@@ -207,9 +207,17 @@ if sunny then sunglasses`,
 
   // ---------------------------------------------------------------- wiring
 
+  // The rules box grows to fit what's in it, so nothing is hidden on a narrow screen.
+  function fitRules() {
+    const box = $('rules');
+    box.style.height = 'auto';
+    box.style.height = `${box.scrollHeight + 2}px`;
+  }
+
   function loadExample() {
     const ex = EXAMPLES[$('example').value];
     $('rules').value = ex.text;
+    fitRules();
     $('example-note').textContent = ex.note;
     check();
   }
@@ -231,6 +239,8 @@ if sunny then sunglasses`,
     $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') compare(); });
   }
   $('rules').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) check(); });
+  $('rules').addEventListener('input', fitRules);
+  window.addEventListener('resize', fitRules);
   loadExample();
   loadLaw();
 })();
