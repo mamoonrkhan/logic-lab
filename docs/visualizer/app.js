@@ -501,6 +501,20 @@
 
     // Links to a specific step: #example=php&step=40
     const params = new URLSearchParams(location.hash.slice(1));
+    // #dimacs=... carries a formula from the logic calculator, so it opens as "your own formula".
+    if (params.has('dimacs')) {
+      try {
+        const source = params.get('dimacs');
+        sel.value = 'custom';
+        $('blurb').textContent = 'From the logic calculator. Press Play or Step to watch the solver work on your rules.';
+        $('random-controls').hidden = true;
+        load(CDCL.parseDimacs(source), source);
+        document.getElementById('editor-heading')?.scrollIntoView();
+        return;
+      } catch (e) {
+        showError(`Couldn't read the formula in the link: ${e.message}`);
+      }
+    }
     const wanted = CDCL.EXAMPLES.find((e) => e.id === params.get('example') && e.make);
     sel.value = wanted ? wanted.id : CDCL.EXAMPLES[0].id;
     loadExample(sel.value);

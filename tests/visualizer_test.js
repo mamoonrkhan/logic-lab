@@ -113,5 +113,76 @@ for (const ex of CDCL.EXAMPLES.filter((e) => e.make)) {
   if (JSON.stringify(f[15].model) !== JSON.stringify(want)) fail(`party: unexpected guest list ${JSON.stringify(f[15].model)}`);
 }
 
+// The logic calculator (docs/visualizer/logic.js), checked against brute-force truth tables.
+{
+  const L = require('../docs/visualizer/logic.js');
+  const names = ['p', 'q', 'r', 's'];
+  const ops = ['and', 'or', 'xor', 'imp', 'iff'];
+  const randomTree = (depth) => {
+    const roll = rnd();
+    if (depth === 0 || roll < 0.25) return roll < 0.03 ? { op: 'const', value: rnd() < 0.5 } : { op: 'var', name: names[Math.floor(rnd() * names.length)] };
+    if (roll < 0.4) return { op: 'not', a: randomTree(depth - 1) };
+    return { op: ops[Math.floor(rnd() * ops.length)], a: randomTree(depth - 1), b: randomTree(depth - 1) };
+  };
+  const assignments = (vars) => [...Array(2 ** vars.length)].map((_, m) =>
+    Object.fromEntries(vars.map((n, i) => [n, Boolean(m & (1 << i))])));
+  const cnfHolds = (cnf, vars, env) => {  // is the CNF satisfiable once the named variables are fixed to env?
+    const units = vars.map((n, i) => [env[n] ? i + 1 : -(i + 1)]);
+    const clauses = cnf.clauses.concat(units);
+    if (clauses.some((c) => c.length === 0)) return false;
+    return CDCL.solveTrace({ numVars: cnf.numVars, clauses, names: {} }).result === 'SAT';
+  };
+
+  let checked = 0;
+  for (let i = 0; i < 250 && !failures; i++) {
+    const tree = randomTree(4);
+    const vars = L.variables([tree]);
+    const text = L.show(tree);
+    // Printing and re-reading gives the same formula (compared by its truth table).
+    const again = L.parse(text);
+    // Both ways of making clauses agree with the formula on every assignment.
+    const direct = L.toCNF(tree, vars), helpers = L.toCNF(tree, vars, { forceTseitin: true });
+    let count = 0;
+    for (const env of assignments(vars)) {
+      const want = L.evaluate(tree, env);
+      if (want) count++;
+      if (L.evaluate(again, env) !== want) { fail(`logic: "${text}" doesn't read back the same`); break; }
+      if (cnfHolds(direct, vars, env) !== want) { fail(`logic: CNF of "${text}" is wrong at ${JSON.stringify(env)}`); break; }
+      if (cnfHolds(helpers, vars, env) !== want) { fail(`logic: Tseitin CNF of "${text}" is wrong at ${JSON.stringify(env)}`); break; }
+    }
+    // Solving, listing all solutions, and classifying agree with the truth table.
+    if (vars.length) {
+      const sols = L.allSolutions(tree, vars, 100).solutions;
+      if (sols.length !== count || sols.some((e) => !L.evaluate(tree, e))) fail(`logic: wrong solutions for "${text}"`);
+      if (L.solve(tree, vars).sat !== count > 0) fail(`logic: solve() wrong for "${text}"`);
+      const kind = L.classify(tree, vars).kind;
+      const want = count === 0 ? 'never' : count === 2 ** vars.length ? 'always' : 'sometimes';
+      if (kind !== want) fail(`logic: "${text}" classified ${kind}, should be ${want}`);
+    }
+    // Equivalence against another random formula matches the truth tables.
+    const other = randomTree(3);
+    const both = L.variables([tree, other]);
+    const same = assignments(both).every((env) => L.evaluate(tree, env) === L.evaluate(other, env));
+    const eq = L.equivalent(tree, other);
+    if (eq.same !== same) fail(`logic: equivalence of "${text}" and "${L.show(other)}" is wrong`);
+    if (!eq.same && L.evaluate(tree, eq.example) === L.evaluate(other, eq.example)) fail('logic: counterexample does not differ');
+    checked++;
+  }
+
+  // Famous laws, the party puzzle, and plain-words syntax.
+  const law = (a, b) => L.equivalent(L.parse(a), L.parse(b)).same;
+  const laws = [['not (p and q)', 'not p or not q', true], ['p -> q', 'not q -> not p', true], ['p -> q', 'q -> p', false],
+    ['if p then q', '!p | q', true], ['p iff q', '(p -> q) & (q -> p)', true], ['p if and only if q', 'p <-> q', true],
+    ['p xor q', 'not (p iff q)', true], ['p and (q or r)', 'p and q or p and r', true], ['p or q and r', '(p or q) and r', false]];
+  for (const [a, b, want] of laws) if (law(a, b) !== want) fail(`logic: "${a}" vs "${b}" should be ${want ? 'equivalent' : 'different'}`);
+  const party = L.parseRules('Alice or Bob\nif Bob then Dave\nCarol or Frank\nif Frank then Eve\nnot (Frank and Dave and Eve)\nnot (Alice and Carol)\nDave or Eve or Frank');
+  const partyTree = L.all(party.map((x) => x.tree));
+  if (L.allSolutions(partyTree, L.variables([partyTree])).solutions.length !== 3) fail('logic: the party should have 3 solutions');
+  for (const bad of ['a and', '(a or b', 'a b', 'if a b', 'a % b', '']) {
+    try { L.parseRules(bad); fail(`logic: "${bad}" should be rejected`); } catch (e) { if (!(e instanceof L.LogicError)) fail(`logic: "${bad}" threw ${e}`); }
+  }
+  console.log(`logic calculator: ${checked} random formulas checked against truth tables`);
+}
+
 console.log(failures ? `${failures} FAILURE(S)` : 'all visualizer tests passed');
 process.exit(failures ? 1 : 0);

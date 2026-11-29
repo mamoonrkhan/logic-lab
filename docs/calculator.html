@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Logic calculator: solve your own rules · logic-lab</title>
+  <meta name="description" content="Type rules in plain words, like 'if Bob then Dave'. See if they can all be true, list every solution, build truth tables, and check whether two formulas mean the same thing.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <!-- Link previews (iMessage, Slack, Discord, LinkedIn, X, ...) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="logic-lab">
+  <meta property="og:title" content="Logic calculator">
+  <meta property="og:description" content="Type rules in plain words and a SAT solver checks them: solutions, truth tables, and whether two formulas mean the same thing.">
+  <meta property="og:url" content="https://mamoonrkhan.github.io/logic-lab/calculator.html">
+  <meta property="og:image" content="https://mamoonrkhan.github.io/logic-lab/calculator-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The logic calculator: rules like 'if Bob then Dave' checked by a SAT solver, and De Morgan's law confirmed.">
+  <meta name="twitter:card" content="summary_large_image">
+  <script>
+    // Pick the color theme before the page draws, so it never flashes the wrong one:
+    // the reader's saved choice if there is one, otherwise their system setting.
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('theme'); } catch (e) {}
+      var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    })();
+  </script>
+  <link rel="stylesheet" href="visualizer/style.css">
+  <script defer src="visualizer/cdcl.js"></script>
+  <script defer src="visualizer/logic.js"></script>
+  <script defer src="visualizer/calc.js"></script>
+  <!-- Visit counting with GoatCounter: no cookies, nothing that follows you across sites.
+       It skips local files and pages shown inside frames, so testing doesn't count. -->
+  <script data-goatcounter="https://mamoon.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+  <main class="calc">
+    <div class="title-row">
+      <h1>Logic calculator</h1>
+      <button id="theme-toggle" class="theme-toggle" type="button">☾ Dark</button>
+    </div>
+    <p class="sub">
+      Type your own rules and let a SAT solver check them. New to this? Start with the
+      <a href="./">party story</a>, which shows how the solver thinks. Code is on
+      <a href="https://github.com/mamoonrkhan/logic-lab">GitHub</a>.
+    </p>
+
+    <h2>1. Check your rules</h2>
+    <p class="plain-line">Can all of these be true at the same time? If so, how?</p>
+    <div class="row">
+      <label>Start from an example
+        <select id="example">
+          <option value="party">Planning a party</option>
+          <option value="knights">Knights and knaves</option>
+          <option value="argument">Is this argument valid?</option>
+          <option value="umbrella">Rain and umbrellas</option>
+        </select>
+      </label>
+    </div>
+    <p id="example-note" class="note"></p>
+    <textarea id="rules" class="rules" rows="8" spellcheck="false" aria-label="Rules, one per line"></textarea>
+    <details class="syntax">
+      <summary>How to write rules</summary>
+      <p>One rule per line. Names can be any word (Alice, rain, x1). Lines starting with # are notes.</p>
+      <table class="syntax-table">
+        <tr><th>Meaning</th><th>Type any of</th><th>Example</th></tr>
+        <tr><td>and</td><td><code>and</code> <code>&amp;</code> <code>∧</code></td><td><code>Alice and Bob</code></td></tr>
+        <tr><td>or (one or both)</td><td><code>or</code> <code>|</code> <code>∨</code></td><td><code>Carol or Frank</code></td></tr>
+        <tr><td>not</td><td><code>not</code> <code>!</code> <code>~</code> <code>¬</code></td><td><code>not Eve</code></td></tr>
+        <tr><td>if … then …</td><td><code>if … then …</code> <code>-&gt;</code> <code>→</code> <code>implies</code></td><td><code>if Bob then Dave</code></td></tr>
+        <tr><td>exactly when</td><td><code>iff</code> <code>&lt;-&gt;</code> <code>↔</code></td><td><code>A iff not B</code></td></tr>
+        <tr><td>one or the other, not both</td><td><code>xor</code> <code>^</code> <code>⊕</code></td><td><code>tea xor coffee</code></td></tr>
+      </table>
+      <p class="note">Use brackets to group: <code>not (Frank and Dave)</code>. Without brackets, "not" binds tightest,
+      then "and", then "or", then "if…then", then "iff".</p>
+    </details>
+    <div class="row">
+      <button id="check" class="primary">Check</button>
+      <span class="note keys-hint">or press ⌘/Ctrl + Enter</span>
+    </div>
+    <p id="rules-error" class="error" hidden></p>
+    <div id="verdict" class="result-box" hidden></div>
+    <div id="more" class="row" hidden>
+      <button id="show-solutions">List every solution</button>
+      <button id="show-table">Truth table</button>
+      <button id="show-clauses">Show as clauses</button>
+    </div>
+    <div id="solutions" class="result-box" hidden></div>
+    <div id="table" class="result-box" hidden></div>
+    <div id="clauses" class="result-box" hidden></div>
+
+    <h2>2. Are these the same?</h2>
+    <p class="plain-line">Two formulas mean the same thing if they're true in exactly the same situations.</p>
+    <div class="row">
+      <label>Try a famous one
+        <select id="law">
+          <option value="demorgan">De Morgan's law</option>
+          <option value="demorgan2">De Morgan's other law</option>
+          <option value="contrapositive">The contrapositive</option>
+          <option value="converse">The converse (a trap)</option>
+          <option value="implication">"If" as "or"</option>
+          <option value="distributive">The distributive law</option>
+          <option value="double">Double negation</option>
+          <option value="xor">Exclusive or</option>
+        </select>
+      </label>
+    </div>
+    <div class="formula-pair">
+      <input id="formula-a" type="text" spellcheck="false" aria-label="First formula">
+      <span class="vs">vs</span>
+      <input id="formula-b" type="text" spellcheck="false" aria-label="Second formula">
+    </div>
+    <p><button id="compare" class="primary">Compare</button></p>
+    <div id="same-out" class="result-box" hidden></div>
+
+    <hr>
+    <p class="note">
+      Behind the scenes, "Check" turns your rules into clauses and runs the same solver as the
+      <a href="./">step-by-step replay</a>. "Are these the same?" asks the solver whether the two formulas can ever
+      disagree. Visits are counted with <a href="https://www.goatcounter.com">GoatCounter</a>, which doesn't use
+      cookies or follow you to other sites.
+    </p>
+  </main>
+
+  <script>
+    // The light/dark toggle. The starting theme is set by a small script in the page's <head>.
+    (function () {
+      'use strict';
+      const root = document.documentElement;
+      const button = document.getElementById('theme-toggle');
+      const system = window.matchMedia('(prefers-color-scheme: dark)');
+      const saved = () => { try { return localStorage.getItem('theme'); } catch (e) { return null; } };
+      function label() {
+        const dark = root.getAttribute('data-theme') === 'dark';
+        button.textContent = dark ? '☀ Light' : '☾ Dark';
+        button.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+      }
+      button.addEventListener('click', () => {
+        const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('theme', next); } catch (e) { /* private browsing: just don't remember */ }
+        label();
+      });
+      system.addEventListener('change', (e) => { if (!saved()) { root.setAttribute('data-theme', e.matches ? 'dark' : 'light'); label(); } });
+      label();
+    })();
+  </script>
+</body>
+</html>

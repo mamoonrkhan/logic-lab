@@ -296,3 +296,40 @@ select { max-width: 100%; }
 
 .title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .theme-toggle { flex: none; font-size: 13px; padding: 4px 10px; border-radius: 999px; }
+
+/* ---------------------------------------------------------------- logic calculator page */
+
+main.calc { max-width: 860px; }
+.plain-line { border-left: 3px solid var(--link); padding-left: 10px; }
+textarea.rules { width: 100%; font: 15px/1.5 var(--mono); color: var(--text); background: var(--box); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; resize: vertical; }
+.syntax { margin: 6px 0 10px; font-size: 14px; }
+.syntax summary { cursor: pointer; color: var(--link); }
+.syntax-table { border-collapse: collapse; margin: 8px 0; }
+.syntax-table th, .syntax-table td { text-align: left; padding: 3px 14px 3px 0; vertical-align: top; }
+.syntax-table th { color: var(--muted); font-weight: 600; }
+.result-box { border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px; margin: 10px 0; background: var(--box); }
+.result-box h3 { margin: 0 0 4px; font-size: 18px; }
+.result-box .good { color: var(--true); }
+.result-box .bad { color: var(--conflict); }
+.result-box textarea { width: 100%; font: 13px var(--mono); margin-top: 6px; color: var(--text); background: var(--page); border: 1px solid var(--line); border-radius: 6px; }
+.chips .lit { margin: 2px 2px; }
+.scroll { overflow-x: auto; }
+table.tt { border-collapse: collapse; font: 13px var(--mono); margin: 6px 0; }
+table.tt th, table.tt td { border: 1px solid var(--line); padding: 2px 8px; text-align: center; white-space: nowrap; }
+table.tt th { font-weight: 600; background: var(--page); }
+table.tt td.t { color: var(--true); font-weight: 700; }
+table.tt td.f { color: var(--false); }
+table.tt tr.yes td { background: var(--true-bg); }
+table.tt tr.differ td { background: var(--false-bg); }
+table.tt .rule-col { color: var(--muted); }
+.formula-pair { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin: 8px 0; }
+.formula-pair input { width: 100%; font: 15px var(--mono); color: var(--text); background: var(--box); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; }
+.formula-pair .vs { color: var(--muted); }
+.button-link { display: inline-block; padding: 7px 14px; border-radius: 6px; background: var(--text); color: var(--page); text-decoration: none; font-weight: 600; }
+p.error { color: var(--false); }
+@media (max-width: 560px) {
+  .formula-pair { grid-template-columns: 1fr; }
+  .formula-pair .vs { text-align: center; }
+  textarea.rules, .formula-pair input { font-size: 16px; }
+}
+button.primary { background: var(--text); color: var(--box); border-color: var(--text); font-weight: 600; }

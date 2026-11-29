@@ -7,7 +7,8 @@ I got into CS through a discrete math class. SAT is where a lot of that class tu
 running code: propositional logic, proofs by resolution, the pigeonhole principle, graph
 coloring. This project is me following that thread.
 
-**[Watch the solver step by step →](https://mamoonrkhan.github.io/logic-lab/)**
+**[Watch the solver step by step →](https://mamoonrkhan.github.io/logic-lab/)** ·
+**[Try your own rules: logic calculator →](https://mamoonrkhan.github.io/logic-lab/calculator.html)**
 
 [![The visualizer, partway through working out a conflict](docs/visualizer.png)](https://mamoonrkhan.github.io/logic-lab/)
 
@@ -41,6 +42,9 @@ What's in the project:
 - the solver, written in C++
 - a [web page](https://mamoonrkhan.github.io/logic-lab/) that animates it, starting with the party as a
   picture story
+- a [logic calculator](https://mamoonrkhan.github.io/logic-lab/calculator.html) where you type rules in plain
+  words ("if Bob then Dave") and get solutions, truth tables, and checks of whether two formulas mean the same
+  thing
 - tools that turn puzzles like Sudoku into yes/no rules for the solver
 - experiments measuring how fast it is, including puzzles that are famously hard for every solver like it
 - tests that check every answer, including a separate program that double-checks the solver whenever it says
@@ -191,6 +195,24 @@ progress never pays off. I also tried 36 real-world instances from
 and planning problems. They turned out to be too easy for this solver to show much
 difference; all of them take under 6 seconds with any policy. Full numbers are in
 [bench/RESULTS.md](bench/RESULTS.md).
+
+## The logic calculator
+
+[calculator.html](docs/calculator.html) is propositional logic from a discrete math course, with a SAT solver
+underneath. You write rules using words (`and`, `or`, `not`, `if … then`, `iff`, `xor`) or symbols
+(`&`, `|`, `!`, `->`, `<->`, `∧`, `∨`, `¬`, `→`, `↔`), and it:
+
+- says whether the rules can all be true, with an example, and how many of the possible combinations work
+- lists every solution, by solving and then adding a clause that rules out each answer it finds
+- builds the truth table
+- checks whether two formulas are equivalent by asking the solver if they can ever disagree, and shows a
+  counterexample when they can (try the converse of "if p then q")
+- shows the rules in conjunctive normal form, the shape the solver needs, and opens them in the step-by-step
+  replay. Formulas are converted by pushing negations inward and distributing "or" over "and"; when that would
+  blow up, it switches to Tseitin's method, which adds helper variables but stays small.
+
+`make test-viz` checks all of this against brute-force truth tables on hundreds of random formulas, including
+both ways of producing clauses.
 
 ## How I know the answers are right
 

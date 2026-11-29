@@ -63,7 +63,8 @@
       <li>If a rule gets <b>broken</b>, figure out which guesses caused it, write down a new rule so it never makes
         that mistake again, and back up.</li>
     </ol>
-    <p>Start with the story below. It's the party puzzle, told in pictures, with no math needed.</p>
+    <p>Start with the story below. It's the party puzzle, told in pictures, with no math needed. Afterwards,
+      try your own rules in the <a href="calculator.html">logic calculator</a>.</p>
 
     <h2>The party, as a story</h2>
     <figure class="story">
@@ -82,7 +83,7 @@
       <ol id="story-cards" class="cards"></ol>
     </figure>
 
-    <h2>The full replay</h2>
+    <h2 id="editor-heading">The full replay</h2>
     <p>
       The same run in more detail, with the solver's own bookkeeping: the implication graph, each step of working
       out a conflict, and every rule. You can also pick harder puzzles, or paste in your own.
@@ -166,6 +167,15 @@
       </p>
       <div id="clauses" class="clause-grid"></div>
     </section>
+
+    <h2>Try your own rules</h2>
+    <p>
+      The <a href="calculator.html"><b>logic calculator</b></a> lets you type rules in plain words, like
+      <code>if Bob then Dave</code>, and checks whether they can all be true. It lists every solution, builds truth
+      tables, checks whether two formulas mean the same thing (De Morgan's laws, the contrapositive, and so on),
+      and can open your rules right here in the replay.
+    </p>
+    <p><a class="button-link" href="calculator.html">Open the logic calculator →</a></p>
 
     <details class="glossary">
       <summary>What do the words on this page mean?</summary>
