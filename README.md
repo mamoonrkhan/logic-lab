@@ -199,8 +199,10 @@ difference; all of them take under 6 seconds with any policy. Full numbers are i
 ## The logic calculator
 
 [calculator.html](docs/calculator.html) is propositional logic from a discrete math course, with a SAT solver
-underneath. You write rules using words (`and`, `or`, `not`, `if … then`, `iff`, `xor`) or symbols
-(`&`, `|`, `!`, `->`, `<->`, `∧`, `∨`, `¬`, `→`, `↔`), and it:
+underneath. It starts with a keypad calculator: tap or type a formula like `(p → q) ∧ p → q` and it gives the
+answer (true or false), or with variables, the truth table and whether the formula is always, sometimes or never
+true. Below that, you write whole sets of rules using words (`and`, `or`, `not`, `if … then`, `iff`, `xor`) or
+symbols (`&`, `|`, `!`, `->`, `<->`, `∧`, `∨`, `¬`, `→`, `↔`), and it:
 
 - says whether the rules can all be true, with an example, and how many of the possible combinations work
 - lists every solution, by solving and then adding a clause that rules out each answer it finds

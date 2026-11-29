@@ -346,3 +346,28 @@ textarea.rules { overflow: hidden; min-height: 120px; }
   .row label { flex-wrap: wrap; }
   .cl .ctag { margin-right: 6px; }
 }
+
+/* ---------------------------------------------------------------- keypad calculator */
+
+.keypad-calc { max-width: 380px; border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: var(--box); margin: 12px 0; }
+.keypad-calc .display { background: var(--page); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.keypad-calc .display input { width: 100%; border: 0; background: transparent; color: var(--text); text-align: right;
+  font: 18px var(--mono); padding: 2px 0; outline: none; }
+.keypad-calc .display input::placeholder { color: var(--muted); opacity: .6; }
+.keypad-calc .answer { font: 600 22px var(--mono); text-align: right; min-height: 32px; word-break: break-word; }
+.keypad-calc .answer .good { color: var(--true); }
+.keypad-calc .answer .bad { color: var(--false); }
+.keypad-calc .answer.stale { opacity: .4; }
+.keypad-calc .answer.error { color: var(--false); font: 15px -apple-system, BlinkMacSystemFont, sans-serif; text-align: left; padding-top: 4px; }
+.keypad-calc .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+.keypad-calc button { font: 19px var(--mono); padding: 10px 0; border-radius: 8px; background: var(--page); }
+.keypad-calc button:active { background: var(--cut); }
+.keypad-calc .k-op { background: var(--box); font-size: 21px; }
+.keypad-calc .k-fn { color: var(--muted); background: var(--box); font-size: 16px; }
+.keypad-calc .k-eq { grid-column: span 4; background: var(--text); color: var(--page); border-color: var(--text); font-weight: 700; }
+.history { list-style: none; padding: 0; margin: 10px 0 0; max-width: 560px; }
+.history:empty { display: none; }
+.history button { width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none;
+  padding: 6px 2px; font: 14px var(--mono); color: var(--text); word-break: break-word; }
+.history button:hover { background: var(--box); }
+.keypad-calc .display input { min-height: 38px; }

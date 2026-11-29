@@ -205,6 +205,99 @@ if sunny then sunglasses`,
     }
   }
 
+  // ---------------------------------------------------------------- the keypad calculator
+
+  const lc = { history: [], caret: null };
+  const lexpr = $('lc-expr');
+
+  // Insert where the cursor was. Tapping a key doesn't focus the box, so phones keep the keypad visible.
+  function insert(text) {
+    const at = lc.caret === null ? lexpr.value.length : lc.caret;
+    lexpr.value = lexpr.value.slice(0, at) + text + lexpr.value.slice(at);
+    lc.caret = at + text.length;
+  }
+  const rememberCaret = () => { lc.caret = lexpr.selectionStart; };
+  lexpr.addEventListener('keyup', rememberCaret);
+  lexpr.addEventListener('click', rememberCaret);
+  lexpr.addEventListener('input', () => { rememberCaret(); $('lc-answer').classList.add('stale'); });
+
+  function evaluateFormula() {
+    const src = lexpr.value.trim();
+    if (!src) return;
+    const answer = $('lc-answer');
+    answer.classList.remove('stale', 'error');
+    try {
+      const tree = Logic.parse(src);
+      const names = Logic.variables([tree]);
+      let short, html;
+      if (!names.length) {
+        const v = Logic.evaluate(tree, {});
+        short = String(v);
+        answer.innerHTML = `= <span class="${v ? 'good' : 'bad'}">${v}</span>`;
+        html = `<p class="note">Read as ${esc(Logic.show(tree))}.</p>`;
+      } else if (names.length <= 5) {
+        const rows = [];
+        let count = 0;
+        const env = {};
+        for (let mask = 0; mask < 2 ** names.length; mask++) {
+          names.forEach((n, i) => { env[n] = Boolean(mask & (1 << (names.length - 1 - i))); });
+          const v = Logic.evaluate(tree, env);
+          if (v) count++;
+          rows.push(`<tr class="${v ? 'yes' : ''}">${names.map((n) => `<td>${env[n] ? 'T' : 'F'}</td>`).join('')}<td class="${v ? 't' : 'f'}">${v ? 'T' : 'F'}</td></tr>`);
+        }
+        const total = 2 ** names.length;
+        short = count === total ? 'always true' : count === 0 ? 'never true' : `true in ${count} of ${total} cases`;
+        answer.innerHTML = count === total ? '<span class="good">always true</span>'
+          : count === 0 ? '<span class="bad">never true</span>' : `true in ${count} of ${total} cases`;
+        html = `<p>${count === total ? 'True whatever the values, so it\'s a tautology.'
+            : count === 0 ? 'False whatever the values, so it\'s a contradiction.'
+            : `It depends on ${names.length === 1 ? esc(names[0]) : `${names.slice(0, -1).map(esc).join(', ')} and ${esc(names[names.length - 1])}`}. The highlighted rows are where it's true.`}
+          <span class="note">Read as ${esc(Logic.show(tree))}.</span></p>
+          <div class="scroll"><table class="tt"><tr>${names.map((n) => `<th>${esc(n)}</th>`).join('')}<th>${esc(Logic.show(tree))}</th></tr>${rows.join('')}</table></div>`;
+      } else {
+        const c = Logic.classify(tree, names);
+        short = c.kind === 'always' ? 'always true' : c.kind === 'never' ? 'never true' : 'sometimes true';
+        answer.textContent = short;
+        html = `<p>${c.kind === 'sometimes'
+          ? `It's true when ${names.map((n) => `${esc(n)} = ${c.whenTrue[n] ? 'T' : 'F'}`).join(', ')}, and false when ${names.map((n) => `${esc(n)} = ${c.whenFalse[n] ? 'T' : 'F'}`).join(', ')}.`
+          : c.kind === 'always' ? 'True whatever the values (a tautology).' : 'False whatever the values (a contradiction).'}
+          <span class="note">With ${names.length} variables the truth table would have ${2 ** names.length} rows, so the solver checked it instead.</span></p>`;
+      }
+      show('lc-result', html);
+      lc.history.unshift({ src, short });
+      lc.history = lc.history.slice(0, 12);
+      $('lc-history').innerHTML = lc.history.map((h, i) =>
+        `<li><button data-h="${i}" title="Use this formula again">${esc(h.src)} <span class="note">→</span> <b>${esc(h.short)}</b></button></li>`).join('');
+      track('event: logic keypad used');
+    } catch (e) {
+      if (!(e instanceof Logic.LogicError)) throw e;
+      answer.textContent = e.message;
+      answer.classList.add('error');
+      show('lc-result', '');
+    }
+  }
+
+  $('lc-history').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-h]');
+    if (!b) return;
+    lexpr.value = lc.history[Number(b.dataset.h)].src;
+    lc.caret = lexpr.value.length;
+  });
+  document.querySelectorAll('#logcalc button').forEach((b) => {
+    b.addEventListener('mousedown', (e) => e.preventDefault());  // keep the cursor where it was
+    b.addEventListener('click', () => {
+      if (b.dataset.ins) insert(b.dataset.ins);
+      else if (b.dataset.key === 'clear') { lexpr.value = ''; lc.caret = 0; $('lc-answer').textContent = ''; show('lc-result', ''); }
+      else if (b.dataset.key === 'back') {
+        const at = lc.caret === null ? lexpr.value.length : lc.caret;
+        const before = lexpr.value.slice(0, at).replace(/(\s*(true|false)|\s*[^\s]\s*)$/, '');
+        lexpr.value = before + lexpr.value.slice(at);
+        lc.caret = before.length;
+      } else if (b.dataset.key === 'equals') evaluateFormula();
+    });
+  });
+  lexpr.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); evaluateFormula(); } });
+
   // ---------------------------------------------------------------- wiring
 
   // The rules box grows to fit what's in it, so nothing is hidden on a narrow screen.

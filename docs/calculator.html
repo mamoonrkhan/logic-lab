@@ -44,10 +44,36 @@
       <button id="theme-toggle" class="theme-toggle" type="button">☾ Dark</button>
     </div>
     <p class="sub">
-      Type some rules and a SAT solver checks them. If you haven't seen how the solver works, the
+      Work out logic formulas, check whether a set of rules can all hold, and compare two formulas. If you haven't seen how the solver works, the
       <a href="./">party story</a> is a good place to start. Code is on
       <a href="https://github.com/mamoonrkhan/logic-lab">GitHub</a>.
     </p>
+
+    <h2>Calculator</h2>
+    <p>Work out a logic formula. Tap the keys or type, then press =. With variables, it shows when the formula is true.</p>
+    <div class="keypad-calc" id="logcalc">
+      <div class="display">
+        <input id="lc-expr" type="text" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" aria-label="Formula" placeholder="(p → q) ∧ p → q">
+        <div id="lc-answer" class="answer" aria-live="polite"></div>
+      </div>
+      <div class="keys" role="group" aria-label="Keypad">
+        <button data-ins="p">p</button><button data-ins="q">q</button><button data-ins="r">r</button><button data-ins="s">s</button>
+        <button data-ins="¬" class="k-op" aria-label="not">¬</button>
+        <button data-ins=" ∧ " class="k-op" aria-label="and">∧</button>
+        <button data-ins=" ∨ " class="k-op" aria-label="or">∨</button>
+        <button data-ins=" ⊕ " class="k-op" aria-label="exclusive or">⊕</button>
+        <button data-ins=" → " class="k-op" aria-label="implies">→</button>
+        <button data-ins=" ↔ " class="k-op" aria-label="if and only if">↔</button>
+        <button data-ins="(">(</button><button data-ins=")">)</button>
+        <button data-ins="true" class="k-fn">true</button><button data-ins="false" class="k-fn">false</button>
+        <button data-key="clear" class="k-fn">C</button><button data-key="back" class="k-fn" aria-label="Delete">⌫</button>
+        <button data-key="equals" class="k-eq">=</button>
+      </div>
+    </div>
+    <p class="note">¬ not · ∧ and · ∨ or · ⊕ one or the other but not both · → if…then · ↔ exactly when.
+      You can also type words (<code>not</code>, <code>and</code>, <code>or</code>, <code>if p then q</code>) and use any names.</p>
+    <div id="lc-result" class="result-box" hidden></div>
+    <ol id="lc-history" class="history" aria-label="Previous formulas"></ol>
 
     <h2>Check a set of rules</h2>
     <p>Can every rule be true at the same time, and if so, how?</p>
