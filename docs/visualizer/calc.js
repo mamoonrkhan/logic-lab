@@ -21,9 +21,9 @@
     if (html) { el.classList.remove('changed'); void el.offsetWidth; el.classList.add('changed'); }
   }
 
-  // A row of names marked true (green ✓) or false (red ✗).
+  // Names with their values, coloured green for true and red for false.
   const chips = (env, names) => names.map((n) =>
-    `<span class="lit ${env[n] ? 't' : 'f'}">${env[n] ? '✓' : '✗'} ${esc(n)}</span>`).join(' ');
+    `<span class="lit ${env[n] ? 't' : 'f'}">${esc(n)} = ${env[n] ? 'T' : 'F'}</span>`).join(' ');
   const inWords = (env, names) => {
     const parts = names.map((n) => `${esc(n)} is ${env[n] ? 'true' : 'false'}`);
     return parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
@@ -82,18 +82,18 @@ if sunny then sunglasses`,
       last = { rules, tree, names };
 
       let html = r.sat
-        ? `<h3 class="good">✓ Possible</h3><p>There's a way to make every rule true. Here's one:</p><p class="chips">${chips(r.env, names)}</p>`
-        : `<h3 class="bad">✗ Impossible</h3><p>No combination makes every rule true: the rules contradict each other.
-            ${$('example').value === 'argument' ? 'Here that means the argument is valid: if the premises hold, the conclusion has to.' : ''}</p>`;
+        ? `<p><b class="good">Yes.</b> These rules can all be true at once, for example:</p><p class="chips">${chips(r.env, names)}</p>`
+        : `<p><b class="bad">No.</b> No combination of values makes every rule true, so the rules contradict each other.
+            ${$('example').value === 'argument' ? 'For this example that means the argument is valid: if the premises hold, the conclusion has to.' : ''}</p>`;
       if (names.length <= 16) {
         const count = Logic.countTrue(tree, names);
         const total = 2 ** names.length;
         html += `<p class="note">${plural(count, 'of the', 'of the')} ${plural(total, 'combination', 'combinations')} of
           ${plural(names.length, 'name', 'names')} ${count === 1 ? 'follows' : 'follow'} every rule.
-          ${count === total ? 'They\'re <b>always true</b>, whatever the values: a tautology.' : ''}</p>`;
+          ${count === total ? 'That\'s all of them, so the rules are always true (a tautology).' : ''}</p>`;
       } else {
         const always = !Logic.solve({ op: 'not', a: tree }, names).sat;
-        if (always) html += '<p class="note">They\'re <b>always true</b>, whatever the values: a tautology.</p>';
+        if (always) html += '<p class="note">They\'re true for every combination of values (a tautology).</p>';
       }
       show('verdict', html);
       $('more').hidden = false;
@@ -110,8 +110,8 @@ if sunny then sunglasses`,
     const { tree, names } = last;
     const { solutions, complete } = Logic.allSolutions(tree, names, 64);
     if (!solutions.length) { show('solutions', '<p>There are no solutions.</p>'); return; }
-    show('solutions', `<h3>${complete ? `All ${plural(solutions.length, 'solution', 'solutions')}` : `The first ${solutions.length} solutions`}</h3>
-      <p class="note">Found by solving, then adding a rule that rules out that exact answer, and solving again until it's impossible.</p>
+    show('solutions', `<p>${complete ? `${plural(solutions.length, 'solution', 'solutions')} in total.` : `The first ${solutions.length} solutions (there are more).`}
+      <span class="note">Each one was found by solving, then adding a clause that rules out that answer, and solving again.</span></p>
       <div class="scroll"><table class="tt"><tr><th>#</th>${names.map((n) => `<th>${esc(n)}</th>`).join('')}</tr>
       ${solutions.map((env, i) => `<tr><td class="note">${i + 1}</td>${names.map((n) => `<td class="${env[n] ? 't' : 'f'}">${env[n] ? '✓' : '✗'}</td>`).join('')}</tr>`).join('')}
       </table></div>`);
@@ -129,8 +129,7 @@ if sunny then sunglasses`,
         ${ruleCols.map((r) => `<td class="rule-col">${Logic.evaluate(r.tree, env) ? 'T' : 'F'}</td>`).join('')}
         <td class="${all ? 't' : 'f'}">${all ? '✓' : '✗'}</td></tr>`);
     }
-    show('table', `<h3>Truth table</h3>
-      <p class="note">Every combination of true (T) and false (F). Highlighted rows follow every rule.</p>
+    show('table', `<p class="note">Every combination of true (T) and false (F). Highlighted rows follow every rule.</p>
       <div class="scroll"><table class="tt"><tr>${names.map((n) => `<th>${esc(n)}</th>`).join('')}
       ${ruleCols.map((r) => `<th class="rule-col">${esc(Logic.show(r.tree))}</th>`).join('')}<th>all rules</th></tr>
       ${rows.join('')}</table></div>`);
@@ -144,16 +143,15 @@ if sunny then sunglasses`,
     const dimacs = Logic.toDimacs(cnf, names);
     const fits = cnf.numVars <= 80 && cnf.clauses.length <= 400;
     const replay = `index.html#dimacs=${encodeURIComponent(dimacs)}`;
-    show('clauses', `<h3>As clauses</h3>
-      <p class="note">A SAT solver wants rules in one shape: lists of options joined by "or", all of which must hold.
-      This is called <b>conjunctive normal form</b> (CNF). Your rules become ${plural(cnf.clauses.length, 'clause', 'clauses')}:</p>
+    show('clauses', `<p class="note">The solver needs rules in one shape: lists of options joined by "or", all of which
+      must hold. That's called conjunctive normal form (CNF). These rules become ${plural(cnf.clauses.length, 'clause', 'clauses')}:</p>
       ${cnf.helpers ? `<p class="note">Writing these out directly would have made too many clauses, so it used
         ${plural(cnf.helpers, 'helper variable', 'helper variables')} (h1, h2, …), each standing for part of a rule.
         That's called Tseitin's method.</p>` : ''}
       <div class="clause-grid">${cnf.clauses.length
         ? cnf.clauses.map((c, i) => `<span class="cl">${c.length ? c.map(lit).join('<span class="or">∨</span>') : '<span class="lit f">empty: always false</span>'}<span class="ctag">C${i + 1}</span></span>`).join('')
         : '<span class="note">No clauses at all: the rules are always true.</span>'}</div>
-      <p>${fits ? `<a class="button-link" href="${replay}">Watch the solver work on this →</a>`
+      <p>${fits ? `<a href="${replay}">Open these clauses in the step-by-step replay</a>`
         : '<span class="note">This is too big for the step-by-step replay (it handles up to 80 variables and 400 clauses).</span>'}</p>
       <details><summary>DIMACS text, for the command-line solver</summary><textarea readonly rows="8" spellcheck="false">${esc(dimacs)}</textarea></details>`);
   }
@@ -164,9 +162,9 @@ if sunny then sunglasses`,
     demorgan: ['not (p and q)', 'not p or not q', 'This is one of De Morgan\'s laws.'],
     demorgan2: ['not (p or q)', 'not p and not q', 'This is the other De Morgan\'s law.'],
     contrapositive: ['p -> q', 'not q -> not p', '"If p then q" is the same as its contrapositive, "if not q then not p".'],
-    converse: ['p -> q', 'q -> p', 'The converse is a classic mistake: "if it rains, the ground is wet" doesn\'t mean "if the ground is wet, it rained".'],
+    converse: ['p -> q', 'q -> p', 'This is the converse. "If it rains, the ground is wet" doesn\'t mean "if the ground is wet, it rained".'],
     implication: ['p -> q', 'not p or q', '"If p then q" only fails when p is true and q is false.'],
-    distributive: ['p and (q or r)', '(p and q) or (p and r)', 'The distributive law, just like a × (b + c) = a×b + a×c.'],
+    distributive: ['p and (q or r)', '(p and q) or (p and r)', 'The distributive law, like a × (b + c) = a × b + a × c.'],
     double: ['not not p', 'p', 'Two nots cancel.'],
     xor: ['p xor q', '(p or q) and not (p and q)', '"Exclusive or": one or the other, but not both.'],
   };
@@ -180,11 +178,11 @@ if sunny then sunglasses`,
       const law = LAWS[$('law').value];
       const unchanged = law && $('formula-a').value.trim() === law[0] && $('formula-b').value.trim() === law[1];
       let html = r.same
-        ? `<h3 class="good">✓ The same</h3><p>${esc(Logic.show(a))} and ${esc(Logic.show(b))} are true in exactly the same
-            situations, so you can always swap one for the other.</p>`
-        : `<h3 class="bad">✗ Not the same</h3><p>For example, when ${inWords(r.example, r.names)}:
-            ${esc(Logic.show(a))} is <b>${Logic.evaluate(a, r.example)}</b>, but ${esc(Logic.show(b))} is
-            <b>${Logic.evaluate(b, r.example)}</b>.</p>`;
+        ? `<p><b class="good">Equivalent.</b> ${esc(Logic.show(a))} and ${esc(Logic.show(b))} are true in exactly the same
+            situations, so either can replace the other.</p>`
+        : `<p><b class="bad">Not equivalent.</b> They differ when ${inWords(r.example, r.names)}:
+            ${esc(Logic.show(a))} is ${Logic.evaluate(a, r.example)}, but ${esc(Logic.show(b))} is
+            ${Logic.evaluate(b, r.example)}.</p>`;
       if (unchanged) html += `<p class="note">${esc(law[2])}</p>`;
       if (r.names.length <= 4) {
         const env = {};

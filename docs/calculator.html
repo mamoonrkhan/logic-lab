@@ -44,15 +44,15 @@
       <button id="theme-toggle" class="theme-toggle" type="button">☾ Dark</button>
     </div>
     <p class="sub">
-      Type your own rules and let a SAT solver check them. New to this? Start with the
-      <a href="./">party story</a>, which shows how the solver thinks. Code is on
+      Type some rules and a SAT solver checks them. If you haven't seen how the solver works, the
+      <a href="./">party story</a> is a good place to start. Code is on
       <a href="https://github.com/mamoonrkhan/logic-lab">GitHub</a>.
     </p>
 
-    <h2>1. Check your rules</h2>
-    <p class="plain-line">Can all of these be true at the same time? If so, how?</p>
+    <h2>Check a set of rules</h2>
+    <p>Can every rule be true at the same time, and if so, how?</p>
     <div class="row">
-      <label>Start from an example
+      <label>Example
         <select id="example">
           <option value="party">Planning a party</option>
           <option value="knights">Knights and knaves</option>
@@ -93,15 +93,15 @@
     <div id="table" class="result-box" hidden></div>
     <div id="clauses" class="result-box" hidden></div>
 
-    <h2>2. Are these the same?</h2>
-    <p class="plain-line">Two formulas mean the same thing if they're true in exactly the same situations.</p>
+    <h2>Compare two formulas</h2>
+    <p>Two formulas are equivalent if they're true in exactly the same situations.</p>
     <div class="row">
-      <label>Try a famous one
+      <label>Example
         <select id="law">
           <option value="demorgan">De Morgan's law</option>
           <option value="demorgan2">De Morgan's other law</option>
           <option value="contrapositive">The contrapositive</option>
-          <option value="converse">The converse (a trap)</option>
+          <option value="converse">The converse (not equivalent)</option>
           <option value="implication">"If" as "or"</option>
           <option value="distributive">The distributive law</option>
           <option value="double">Double negation</option>
@@ -119,8 +119,8 @@
 
     <hr>
     <p class="note">
-      Behind the scenes, "Check" turns your rules into clauses and runs the same solver as the
-      <a href="./">step-by-step replay</a>. "Are these the same?" asks the solver whether the two formulas can ever
+      How it works: "Check" turns your rules into clauses and runs the same solver as the
+      <a href="./">step-by-step replay</a>. "Compare" asks the solver whether the two formulas can ever
       disagree. Visits are counted with <a href="https://www.goatcounter.com">GoatCounter</a>, which doesn't use
       cookies or follow you to other sites.
     </p>

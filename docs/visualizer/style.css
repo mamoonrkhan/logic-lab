@@ -307,7 +307,8 @@ textarea.rules { width: 100%; font: 15px/1.5 var(--mono); color: var(--text); ba
 .syntax-table { border-collapse: collapse; margin: 8px 0; }
 .syntax-table th, .syntax-table td { text-align: left; padding: 3px 14px 3px 0; vertical-align: top; }
 .syntax-table th { color: var(--muted); font-weight: 600; }
-.result-box { border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px; margin: 10px 0; background: var(--box); }
+.result-box { margin: 12px 0; }
+.result-box > p:first-child { margin-top: 0; }
 .result-box h3 { margin: 0 0 4px; font-size: 18px; }
 .result-box .good { color: var(--true); }
 .result-box .bad { color: var(--conflict); }
